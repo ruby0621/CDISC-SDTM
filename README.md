@@ -11,10 +11,6 @@ This repository demonstrates end-to-end **CDISC SDTM** domain mapping workflows 
   * `compare_suppdm.pdf`: proc compare report for `SUPPDM` domain.
   * `compare_ex.pdf`: proc compare report for `EX` domain.
 
-> **View Sample Output:** ([compare_dm.pdf](https://github.com/ruby0621/CDISC-SDTM-Portfolio/blob/main/compare_dm.pdf))
- ([compare_suppdm.pdf](https://github.com/ruby0621/CDISC-SDTM-Portfolio/blob/main/compare_suppdm.pdf))
- ([compare_ex.pdf](https://github.com/ruby0621/CDISC-SDTM-Portfolio/blob/main/compare_ex.pdf))
-
 ## Key Technical Highlights
 * **Standardization & Controlled Terminology:** Generated standardized `USUBJID`, uppercased categorical variables, and enforced strict variable lengths, labels, and ordering using `ATTRIB` statements.
 * **ISO 8601 & Study Day Calculations:** Converted raw date strings into ISO 8601 format (`--DTC`) and derived reference dates (`RFSTDTC`, `RFENDTC`) and study days (`--DY`, excluding Day 0).
