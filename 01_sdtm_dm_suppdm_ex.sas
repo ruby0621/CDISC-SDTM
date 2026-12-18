@@ -1,8 +1,12 @@
+proc printto log="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\Log\01_sdtm_dm_suppdm_ex.txt" new;
+run;
+%include
+
 /*******************************************************************************
 * Program Name : 01_sdtm_dm_suppdm_ex.sas
 * Purpose      : Map raw demographic data to CDISC SDTM DM, SUPPDM, and EX domains
 * Author       : Chun-Ju (Ruby) Yang
-* Date         : 2026-12-17
+* Date         : 2026-12-18
 * Input        : ct.demographic, ct.dosing (synthetic mock dataset)
 * Output       : SDTM.DM, SDTM.SUPPDM, SDTM.EX
 *******************************************************************************/
@@ -63,10 +67,19 @@ libname QC "C:\Users\楊淳茹\OneDrive\桌面\Coursera\SAS clinical trial progr
 %make_empty_dataset(DM);%make_empty_dataset(SUPPDM);%make_empty_dataset(EX);
 
 /*Raw data*/
+ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\raw_data_summary_demographic.pdf" style=sapphire;
 proc contents data=ct.demographic varnum;
 run;
+ods pdf close;
+
+ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\raw_data_summary_dosing.pdf" style=sapphire;
 proc contents data=ct.dosing varnum;
 run;
+ods pdf close;
+
+
+
+/********************************************************************************************************************************************/
 
 /* STUDYID, DOMAIN (RDOMAIN), SUBJID, SITEID, USUBJID*/
 %macro id_domain(dataset, raw_data);
@@ -206,6 +219,22 @@ data sdtm.dm;
 set dm_3;
 run;
 
+/***********PROC COMPARE: DM************************/
+proc sort data=sdtm.dm out=dm_base;
+by STUDYID USUBJID;
+run;
+
+proc sort data=qc.dm out=dm_qc;
+by STUDYID USUBJID;
+run;
+
+ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_dm.pdf" style=sapphire;
+proc compare base=dm_base compare=dm_qc listall criterion=0.0001;
+by STUDYID USUBJID;
+id SUBJID;
+run;
+ods pdf close;
+
 /********************************************************SDTM: SUPPDM**************************************************************************************/
 data suppdm_2 (keep= &SUPPDMallvariables);
 set empty_suppdm suppdm_1;
@@ -231,6 +260,23 @@ run;
 data sdtm.suppdm;
 set suppdm_2;
 run;
+
+
+/***********************PROC COMPARE: SUPPDM*****************************/
+proc sort data=sdtm.suppdm out=suppdm_base;
+by USUBJID QNAM;
+run;
+
+proc sort data=qc.suppdm out=suppdm_qc;
+by USUBJID QNAM;
+run;
+
+ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_suppdm.pdf" style=sapphire;
+proc compare base=suppdm_base compare=suppdm_qc listall criterion=0.0001;
+by USUBJID QNAM;
+id USUBJID;
+run;
+ods pdf close;
 
 /********************************************************SDTM: EX**************************************************************************************/
 data ex_2;
@@ -288,39 +334,7 @@ data sdtm.ex;
 set ex_4;
 run;
 
-/********************************************************PROC COMPARE: DM, SUPPDM, EX**************************************************************************************/
-/*DM*/
-proc sort data=sdtm.dm out=dm_base;
-by STUDYID USUBJID;
-run;
-
-proc sort data=qc.dm out=dm_qc;
-by STUDYID USUBJID;
-run;
-
-ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_dm.pdf" style=sapphire;
-proc compare base=dm_base compare=dm_qc listall criterion=0.0001;
-by STUDYID USUBJID;
-id SUBJID;
-run;
-ods pdf close;
-
-/*SUPPDM*/
-proc sort data=sdtm.suppdm out=suppdm_base;
-by USUBJID QNAM;
-run;
-
-proc sort data=qc.suppdm out=suppdm_qc;
-by USUBJID QNAM;
-run;
-
-ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_suppdm.pd" style=sapphire;
-proc compare base=suppdm_base compare=suppdm_qc listall criterion=0.0001;
-by USUBJID QNAM;
-id USUBJID;
-run;
-ods pdf close;
-
+/*******************PROC COMPARE: EX***************************************************/
 /*EX*/
 proc sort data=sdtm.ex out=ex_base;
 by USUBJID EXSEQ;
@@ -330,9 +344,13 @@ proc sort data=qc.ex out=ex_qc;
 by USUBJID EXSEQ;
 run;
 
-ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_ex.pd" style=sapphire;
+ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_ex.pdf" style=sapphire;
 proc compare base=ex_base compare=ex_qc listall criterion=0.0001;
 by USUBJID EXSEQ;
 id  USUBJID EXSEQ;
 run;
 ods pdf close;
+
+;
+proc printto log=unclear;
+run;
