@@ -5,7 +5,7 @@ This repository demonstrates end-to-end **CDISC SDTM** domain mapping workflows 
 
 ## Repository Structure
 * `programs/`
-  * [`01_sdtm_dm_suppdm_ex.sas`](./01_sdtm_dm_suppdm_ex.sas): Maps raw demographic data into CDISC-compliant `DM`, `SUPPDM`, and `EX` domains.
+  * [`01_sdtm_dm_suppdm_ex.sas`](./01_sdtm_dm_suppdm_ex.sas): Maps raw data into CDISC-compliant `DM`, `SUPPDM`, and `EX` domains.
 * `logs/`
   * [`01_sdtm_dm_suppdm_ex.txt`](./01_sdtm_dm_suppdm_ex.txt): Logs of file  `01_sdtm_dm_suppdm_ex.sas`.
 * `outputs/`
