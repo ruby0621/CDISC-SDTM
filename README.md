@@ -5,15 +5,15 @@ This repository demonstrates end-to-end **CDISC SDTM** domain mapping workflows 
 
 ## Repository Structure
 * `programs/`
-  * `01_sdtm_dm_suppdm_ex.sas`: Maps raw demographic data into CDISC-compliant `DM`, `SUPPDM`, and `EX` domains.
+  * [`01_sdtm_dm_suppdm_ex.sas`](./01_sdtm_dm_suppdm_ex.sas): Maps raw demographic data into CDISC-compliant `DM`, `SUPPDM`, and `EX` domains.
 * `logs/`
-  * `01_sdtm_dm_suppdm_ex.txt`: Logs of file  `01_sdtm_dm_suppdm_ex.sas`.
+  * [`01_sdtm_dm_suppdm_ex.txt`](./01_sdtm_dm_suppdm_ex.txt): Logs of file  `01_sdtm_dm_suppdm_ex.sas`.
 * `outputs/`
-  * `raw_data_summary_demographic.pdf`: Summary of raw data from file `demographic`.
-  * `raw_data_summary_dosing.pdf`: Summary of raw data from file `dosing`.
-  * `compare_dm.pdf`: proc compare report for `DM` domain.
-  * `compare_suppdm.pdf`: proc compare report for `SUPPDM` domain.
-  * `compare_ex.pdf`: proc compare report for `EX` domain.
+  * [`raw_data_summary_demographic.pdf`](./raw_data_summary_demographic.pdf): Summary of raw data from file `demographic`.
+  * [`raw_data_summary_dosing.pdf`](./raw_data_summary_dosing.pdf): Summary of raw data from file `dosing`.
+  * [`compare_dm.pdf`](./compare_dm.pdf): proc compare report for `DM` domain.
+  * [`compare_suppdm.pdf`](./compare_suppdm.pdf): proc compare report for `SUPPDM` domain.
+  * [`compare_ex.pdf`](./compare_ex.pdf): proc compare report for `EX` domain.
 
 ## Key Technical Highlights
 * **Standardization & Controlled Terminology:** Generated standardized `USUBJID`, uppercased categorical variables, and enforced strict variable lengths, labels, and ordering using `ATTRIB` statements.
