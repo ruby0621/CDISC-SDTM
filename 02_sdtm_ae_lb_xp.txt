@@ -1,0 +1,924 @@
+NOTE: PROCEDURE PRINTTO used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+3    %include;
+ERROR: Incorrect %INCLUDE statement will not be executed. There is a syntax error.
+4    /*******************************************************************************
+5    * Program Name : 02_sdtm_ae_lb_xp.sas
+6    * Purpose      : Map raw demographic data to CDISC SDTM AE, LB,  and XP domains
+7    * Author       : Chun-Ju (Ruby) Yang
+8    * Date         : 2026-12-18
+9    * Input        : ct.labs, ct.pain (synthetic mock dataset)
+10   * Output       : SDTM.AE, SDTM.LB, SDTM.XP
+11   *******************************************************************************/
+12   
+13   libname CT "C:\Users\楊淳茹\OneDrive\桌面\Coursera\SAS clinical trial programmer\Part
+13 ! 2\CT_RawData";
+NOTE: Libref CT was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: C:\Users\楊淳茹\OneDrive\桌面\Coursera\SAS clinical trial programmer\Part 
+      2\CT_RawData
+14   libname SDTM "C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\SDTM";
+NOTE: Libref SDTM was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\SDTM
+15   libname QC "C:\Users\楊淳茹\OneDrive\桌面\Coursera\SAS clinical trial programmer\Practice\SDTM";
+NOTE: Libref QC was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: C:\Users\楊淳茹\OneDrive\桌面\Coursera\SAS clinical trial 
+      programmer\Practice\SDTM
+16   
+17   %let file=C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\SDTM_variables.xlsx;
+18   %let sheet=VARIABLE_METADATA;
+19   %let datatype=xlsx;
+20   
+21   /*SDTM: empty dataset*/
+22   %macro make_empty_dataset(dataset);
+23   
+24       proc import datafile="&file" out=_temp dbms=&datatype replace;
+25       sheet="&sheet";
+26       run;
+27   
+28       proc sort data=_temp;
+29       where domain = "&dataset";
+30       by varnum;
+31       run;
+32   
+33       %global &dataset.allvariables;/*list of variables*/
+34       data _null_;
+35       set _temp nobs=nobs end=eof;/*nobs: number of variables; eof: last row -> eof=1*/
+36   
+37        if _n_=1 then
+38           call symput("vars", compress(put(nobs,3.)));
+39           call symputx('var'    || compress(put(_n_, 3.)), variable);
+40           call symputx('label'  || compress(put(_n_, 3.)), label);
+41           call symputx('length' || compress(put(_n_, 3.)), put(length, 3.));
+42   
+43           if upcase(type) in ("INTEGER", "FLOAT") then call symputx('type' || compress(put(_n_,
+43 ! 3.)), "");
+44           else if upcase(type) in ("TEXT", "DATE", "DATETIME", "TIME") then call symputx('type' ||
+44 !  compress(put(_n_, 3.)), "$");
+45           else put "ERR" "OR: not using a valid ODM type.  " type=;
+46   
+47           length allvariables $ 32767;
+48           retain allvariables;
+49           allvariables = compress(allvariables) || "|" || left(variable);
+50           if eof then call symputx(upcase(compress("&dataset" || 'ALLVARIABLES')),
+50 ! left(trim(translate(allvariables," ","|"))));
+51       run;
+52   
+53       data EMPTY_&dataset;
+54           %do i=1 %to &vars;
+55              attrib &&var&i label="&&label&i"  %if "&&length&i" ne "" %then
+55 ! length=&&type&i.&&length&i... ;
+56              ;
+57              %if &&type&i=$ %then retain &&var&i '';
+58              %else retain &&var&i .;
+59              ;
+60           %end;
+61           if 0;
+62       run;
+63   
+64   %mend make_empty_dataset;
+65   
+66   %make_empty_dataset(AE);%make_empty_dataset(LB);%make_empty_dataset(XP);
+
+NOTE:    Variable Name Change.  Source Table -> Source_Table                    
+NOTE: One or more variables were converted because the data type is not supported by the V9 engine. 
+      For more details, run with options MSGLEVEL=I.
+NOTE: The import data set has 162 observations and 19 variables.
+NOTE: WORK._TEMP data set was successfully created.
+NOTE: PROCEDURE IMPORT used (Total process time):
+      real time           0.03 秒
+      cpu time            0.01 秒
+      
+
+
+NOTE: There were 27 observations read from the data set WORK._TEMP.
+      WHERE domain='AE';
+NOTE: The data set WORK._TEMP has 27 observations and 19 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.01 秒
+      
+
+
+NOTE: There were 27 observations read from the data set WORK._TEMP.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.01 秒
+      
+
+
+NOTE: The data set WORK.EMPTY_AE has 0 observations and 27 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.01 秒
+      cpu time            0.00 秒
+      
+
+
+NOTE:    Variable Name Change.  Source Table -> Source_Table                    
+NOTE: One or more variables were converted because the data type is not supported by the V9 engine. 
+      For more details, run with options MSGLEVEL=I.
+NOTE: The import data set has 162 observations and 19 variables.
+NOTE: WORK._TEMP data set was successfully created.
+NOTE: PROCEDURE IMPORT used (Total process time):
+      real time           0.01 秒
+      cpu time            0.01 秒
+      
+
+
+NOTE: There were 24 observations read from the data set WORK._TEMP.
+      WHERE domain='LB';
+NOTE: The data set WORK._TEMP has 24 observations and 19 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+
+NOTE: There were 24 observations read from the data set WORK._TEMP.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.01 秒
+      cpu time            0.00 秒
+      
+
+
+NOTE: The data set WORK.EMPTY_LB has 0 observations and 24 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+
+NOTE:    Variable Name Change.  Source Table -> Source_Table                    
+NOTE: One or more variables were converted because the data type is not supported by the V9 engine. 
+      For more details, run with options MSGLEVEL=I.
+NOTE: The import data set has 162 observations and 19 variables.
+NOTE: WORK._TEMP data set was successfully created.
+NOTE: PROCEDURE IMPORT used (Total process time):
+      real time           0.03 秒
+      cpu time            0.03 秒
+      
+
+
+NOTE: There were 15 observations read from the data set WORK._TEMP.
+      WHERE domain='XP';
+NOTE: The data set WORK._TEMP has 15 observations and 19 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+
+NOTE: There were 15 observations read from the data set WORK._TEMP.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+
+NOTE: The data set WORK.EMPTY_XP has 0 observations and 15 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+67   
+68   /*Raw data*/
+69   ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin
+69 ! 專案\CDISC\raw_data_summary_adverse.pdf" style=sapphire;
+NOTE: Writing ODS PDF output to DISK destination 
+      "C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\raw_data_summary_adverse.pdf", 
+      printer "PDF".
+70   proc contents data=ct.adverse varnum;
+NOTE: Writing HTML Body file: sashtml.htm
+NOTE: Data file CT.ADVERSE.DATA is in a format that is native to another host, or the file encoding 
+      does not match the session encoding. Cross Environment Data Access will be used, which might 
+      require additional CPU resources and might reduce performance.
+71   run;
+
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.74 秒
+      cpu time            0.53 秒
+      
+
+72   ods pdf close;
+NOTE: ODS PDF printed 2 pages to C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 
+      專案\CDISC\raw_data_summary_adverse.pdf.
+73   
+74   ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin
+74 ! 專案\CDISC\raw_data_summary_labs.pdf" style=sapphire;
+NOTE: Writing ODS PDF output to DISK destination 
+      "C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\raw_data_summary_labs.pdf", 
+      printer "PDF".
+75   proc contents data=ct.labs varnum;
+NOTE: Data file CT.LABS.DATA is in a format that is native to another host, or the file encoding 
+      does not match the session encoding. Cross Environment Data Access will be used, which might 
+      require additional CPU resources and might reduce performance.
+76   run;
+
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.06 秒
+      cpu time            0.03 秒
+      
+
+77   ods pdf close;
+NOTE: ODS PDF printed 2 pages to C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 
+      專案\CDISC\raw_data_summary_labs.pdf.
+78   
+79   ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin
+79 ! 專案\CDISC\raw_data_summary_pain.pdf" style=sapphire;
+NOTE: Writing ODS PDF output to DISK destination 
+      "C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\raw_data_summary_pain.pdf", 
+      printer "PDF".
+80   proc contents data=ct.pain varnum;
+NOTE: Data file CT.PAIN.DATA is in a format that is native to another host, or the file encoding 
+      does not match the session encoding. Cross Environment Data Access will be used, which might 
+      require additional CPU resources and might reduce performance.
+81   run;
+
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.05 秒
+      cpu time            0.03 秒
+      
+
+82   ods pdf close;
+NOTE: ODS PDF printed 2 pages to C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 
+      專案\CDISC\raw_data_summary_pain.pdf.
+83   
+84   /***********************************************************************************************
+84 ! *********************************************/
+85   
+86   /* STUDYID, DOMAIN (RDOMAIN), SUBJID, SITEID, USUBJID*/
+87   %macro id_domain(dataset, raw_data);
+88   data &dataset._1;
+89   length STUDYID $15 SUBJID $7 SITEID $7 USUBJID $25;
+90   set &raw_data;
+91   _note="&dataset";
+92   STUDYID="XYZ123";
+93   
+94   if _note="SUPPDM" then do;
+95       RDOMAIN="DM";
+96   end;
+97   else do;
+98       DOMAIN="&dataset";
+99   end;
+100  
+101  SUBJID=strip(put(subject, 7.));
+102  
+103  if subject>=700 then SITEID="700";
+104  else if 700>subject>=600 then SITEID="600";
+105  else if 600>subject>=500 then SITEID="500";
+106  else if 500>subject>=400 then SITEID="400";
+107  else if 400>subject>=300 then SITEID="300";
+108  else if 300>subject>=200 then SITEID="200";
+109  else if 200>subject>=100 then SITEID="100";
+110  else if missing(subject) then SITEID="NA";
+111  
+112  USUBJID=cats(STUDYID, SITEID, SUBJID);
+113  drop _note;
+114  run;
+115  %mend id_domain;
+116  
+117  %id_domain(AE, ct.adverse);%id_domain(LB, ct.labs);%id_domain(XP, ct.pain);
+NOTE: Data file CT.ADVERSE.DATA is in a format that is native to another host, or the file encoding 
+      does not match the session encoding. Cross Environment Data Access will be used, which might 
+      require additional CPU resources and might reduce performance.
+
+NOTE: There were 40 observations read from the data set CT.ADVERSE.
+NOTE: The data set WORK.AE_1 has 40 observations and 25 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.01 秒
+      cpu time            0.01 秒
+      
+
+NOTE: Data file CT.LABS.DATA is in a format that is native to another host, or the file encoding 
+      does not match the session encoding. Cross Environment Data Access will be used, which might 
+      require additional CPU resources and might reduce performance.
+
+NOTE: There were 336 observations read from the data set CT.LABS.
+NOTE: The data set WORK.LB_1 has 336 observations and 16 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.01 秒
+      
+
+NOTE: Data file CT.PAIN.DATA is in a format that is native to another host, or the file encoding 
+      does not match the session encoding. Cross Environment Data Access will be used, which might 
+      require additional CPU resources and might reduce performance.
+
+NOTE: There were 60 observations read from the data set CT.PAIN.
+NOTE: The data set WORK.XP_1 has 60 observations and 14 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.01 秒
+      cpu time            0.00 秒
+      
+
+118  
+119  /********************************************************SDTM:
+119! LB**************************************************************************************/
+120  proc sort data=ae_1 out=ae_sort_1;
+121  by SUBJID;
+122  run;
+
+NOTE: There were 40 observations read from the data set WORK.AE_1.
+NOTE: The data set WORK.AE_SORT_1 has 40 observations and 25 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+123  
+124  proc format;
+125  value aesev 1="MILD" 2="MODERATE" 3="SEVERE";
+NOTE: Format AESEV has been output.
+126  value aeaction 1="DRUG INTERRUPTED" 2="DOSE REDUCED" 3="DOSE INCREASED" 4="DOSE NOT CHANGED"
+126! 5="UNKNOWN";
+NOTE: Format AEACTION has been output.
+127  value aerel 1="NOT RELATED" 2="POSSIBLY RELATED" 3="PROBABLY RELATED";
+NOTE: Format AEREL has been output.
+128  run;
+
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.01 秒
+      cpu time            0.00 秒
+      
+
+129  
+130  data ae_2;
+131  set ae_sort_1 (rename= (aesev=_aesev aerel=_aerel));
+132  by SUBJID;
+133  
+134  if first.SUBJID then AESEQ=0;
+135  AESEQ+1;
+136  
+137  AETERM=trim(aetext);
+138  AELLT=trim(llterm);
+139  AELLTCD=input(lltcode, best.);
+140  AEDECOD=trim(prefterm);
+141  AEPTCD=input(ptcode, best.);
+142  AEHLT=trim(hlterm);
+143  AEHLTCD=input(hltcode, best.);
+144  AEHLGT=trim(hlgterm);
+145  AEHLGTCD=input(hlgtcod, best.);
+146  AEBODSYS=trim(bodysys);
+147  AEBDSYCD=input(soccode, best.);
+148  AESOC=trim(bodysys);
+149  AESOCCD=input(soccode, best.);
+150  
+151  AESEV=put(_aesev, aesev.);
+152  AESER=trim(serious);
+153  AEACN=put(aeaction, aeaction.);
+154  AEREL=put(_aerel, aerel.);
+155  
+156  if AESER="Y" then AESLIFE="Y";
+157  else AESLIFE="N";
+158  
+159  if ^missing(aestart) then AESTDTC=put(aestart, yymmdd10.);
+160  else AESTDTC=" ";
+161  
+162  if ^missing(aeend) then AEENDTC=put(aeend, yymmdd10.);
+163  else AEENDTC=" " ;
+164  run;
+
+NOTE: There were 40 observations read from the data set WORK.AE_SORT_1.
+NOTE: The data set WORK.AE_2 has 40 observations and 46 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+165  
+166  /*RFSTDTC*/
+167  proc sql;
+168  create table ae_3 as
+169  select a.*, b.RFSTDTC
+170  from work.ae_2 as a left join sdtm.dm as b
+171  on a.USUBJID=b.USUBJID
+172  order by SUBJID;
+NOTE: Table WORK.AE_3 created, with 40 rows and 47 columns.
+
+173  quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 秒
+      cpu time            0.01 秒
+      
+
+174  
+175  /*EPOCH AESTDY AEENDY*/
+176  data ae_4 (keep= &AEallvariables);
+177  set empty_ae ae_3;
+178  
+179  if ^missing(AESTDTC) and AESTDTC < RFSTDTC then EPOCH="SCREENING";
+180  else EPOCH="TREATMENT";
+181  
+182  if ^missing(AESTDTC) and AESTDTC < RFSTDTC then AESTDY=input(AESTDTC, yymmdd10.)-input(RFSTDTC,
+182! yymmdd10.);
+183  else if ^missing(AESTDTC) then AESTDY=input(AESTDTC, yymmdd10.)-input(RFSTDTC, yymmdd10.)+1;
+184  else AESTDY=" ";
+185  
+186  if ^missing(AEENDTC) and AEENDTC < RFSTDTC then AEENDY=input(AEENDTC, yymmdd10.)-input(RFSTDTC,
+186! yymmdd10.);
+187  else if ^missing(AEENDTC) then AEENDY=input(AEENDTC, yymmdd10.)-input(RFSTDTC, yymmdd10.)+1;
+188  else AEENDY=" ";
+189  run;
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      184:13   188:13   
+NOTE: There were 0 observations read from the data set WORK.EMPTY_AE.
+NOTE: There were 40 observations read from the data set WORK.AE_3.
+NOTE: The data set WORK.AE_4 has 40 observations and 27 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+190  
+191  data sdtm.ae;
+192  set work.ae_4;
+193  run;
+
+NOTE: There were 40 observations read from the data set WORK.AE_4.
+NOTE: The data set SDTM.AE has 40 observations and 27 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.01 秒
+      cpu time            0.01 秒
+      
+
+194  
+195  /************PROC COMPARE: AE*********************************************************/
+196  proc sort data=sdtm.ae out=ae_base;
+197  by USUBJID AESEQ;
+198  run;
+
+NOTE: There were 40 observations read from the data set SDTM.AE.
+NOTE: The data set WORK.AE_BASE has 40 observations and 27 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.01 秒
+      cpu time            0.01 秒
+      
+
+199  
+200  proc sort data=qc.ae out=ae_qc;
+201  by USUBJID AESEQ;
+202  run;
+
+NOTE: There were 40 observations read from the data set QC.AE.
+NOTE: The data set WORK.AE_QC has 40 observations and 27 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.01 秒
+      
+
+203  
+204  ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_ae.pdf"
+204! style=sapphire;
+NOTE: Writing ODS PDF output to DISK destination 
+      "C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_ae.pdf", printer "PDF".
+205  proc compare base=ae_base compare=ae_qc listall criterion=0.0001;
+206  by USUBJID AESEQ;
+207  id USUBJID;
+208  run;
+
+NOTE: There were 40 observations read from the data set WORK.AE_BASE.
+NOTE: There were 40 observations read from the data set WORK.AE_QC.
+NOTE: PROCEDURE COMPARE used (Total process time):
+      real time           0.29 秒
+      cpu time            0.14 秒
+      
+
+209  ods pdf close;
+NOTE: ODS PDF printed 41 pages to C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 
+      專案\CDISC\compare_ae.pdf.
+210  
+211  
+212  /********************************************************SDTM:
+212! LB**************************************************************************************/
+213  proc sort data=lb_1 out=lb_sort_1;
+214  by SUBJID;
+215  run;
+
+NOTE: There were 336 observations read from the data set WORK.LB_1.
+NOTE: The data set WORK.LB_SORT_1 has 336 observations and 16 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+216  
+217  proc format;
+218  value visit 0="Baseline" 1="Month 3" 2="Month 6";
+NOTE: Format VISIT has been output.
+219  run;
+
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+220  
+221  data lb_2;
+222  length LBTESTCD $8 LBTESTCD $8 LBTEST $40 LBCAT $40 LBNRIND $20;
+223  set lb_sort_1;
+224  
+225  if trim(labtest)="ALBUMIN" then do;
+226      LBTESTCD="ALB";
+227      LBTEST="Albumin; Microalbumin";
+228  end;
+229  else if trim(labtest)="ALK. PHOS." then do;
+230      LBTESTCD="ALP";
+231      LBTEST="Alkaline Phosphatase";
+232  end;
+233  else if trim(labtest)="ALT (SGPT) " then do;
+234      LBTESTCD="ALT";
+235      LBTEST="Alanine Aminotransferase; SGPT";
+236  end;
+237  else if trim(labtest)="AST (SGOT)" then do;
+238      LBTESTCD="AST";
+239      LBTEST="Aspartate Aminotransferase; SGOT";
+240  end;
+241  else if trim(labtest)="DIRECT BILI" then do;
+242      LBTESTCD="BILDIR";
+243      LBTEST="Direct Bilirubin";
+244  end;
+245  else if trim(labtest)="TOTAL BILI" then do;
+246      LBTESTCD="BILI";
+247      LBTEST="Bilirubin; Total Bilirubin";
+248  end;
+249  else if trim(labtest)="GGTP" then do;
+250      LBTESTCD="GGT";
+251      LBTEST="Gamma Glutamyl Transferase";
+252  end;
+253  else if trim(labtest)="HEMATOCRIT" then do;
+254      LBTESTCD="HCT";
+255      LBTEST="Hematocrit";
+256  end;
+257  else if trim(labtest)="HEMOGLOBIN" then do;
+258      LBTESTCD="HGB";
+259      LBTEST="Hemoglobin";
+260  end;
+261  else if trim(labtest)="TOTAL PROT" then do;
+262      LBTESTCD="PROT";
+263      LBTEST="Protein";
+264  end;
+265  else if trim(labtest)="GLUCOSE" then do;
+266      LBTESTCD="GLUC";
+267      LBTEST="Glucose";
+268  end;
+269  
+270  LBCAT=trim(labcat);
+271  
+272  LBORRES=put(nresult, best.);
+273  LBORRESU=trim(colunits);
+274  LBORNRLO=put(lownorm, best.);
+275  LBORNRHI=put(highnorm, best.);
+276  LBSTRESC=put(nresult, best.);
+277  LBSTRESN = nresult;
+278  LBSTRESU = colunits;
+279  LBSTNRLO = lownorm;
+280  LBSTNRHI = highnorm;
+281  
+282  if lbtestcd = 'GLUC' and lbcat = 'URINALYSIS' and lborres = 'POSITIVE' then LBNRIND = 'HIGH';
+283  else if lbtestcd = 'GLUC' and lbcat = 'URINALYSIS' and lborres = 'NEGATIVE' then LBNRIND =
+283! 'NORMAL';
+284  else if lbstnrlo ne . and lbstresn ne . and round(lbstresn,.0000001) < round(lbstnrlo,.0000001)
+284! then LBNRIND = 'LOW';
+285  else if lbstnrhi ne . and lbstresn ne . and round(lbstresn,.0000001) > round(lbstnrhi,.0000001)
+285! then LBNRIND = 'HIGH';
+286  else if lbstnrhi ne . and lbstresn ne . then LBNRIND = 'NORMAL';
+287  
+288  LBLOBXFL="";
+289  
+290  if month=0 then LBBLFL="Y";
+291  
+292  VISITNUM=month;
+293  VISIT=put(month, visit.);
+294  
+295  if ^missing(labdate) then LBDTC=put(labdate, yymmdd10.);
+296  else LBDTC="";
+297  run;
+
+NOTE: There were 336 observations read from the data set WORK.LB_SORT_1.
+NOTE: The data set WORK.LB_2 has 336 observations and 34 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+298  
+299  proc sql;
+300  create table lb_3 as
+301  select a.*, b.RFSTDTC
+302  from work.lb_2 as a left join sdtm.dm as b
+303  on a.USUBJID=b.USUBJID;
+NOTE: Table WORK.LB_3 created, with 336 rows and 35 columns.
+
+304  quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 秒
+      cpu time            0.01 秒
+      
+
+305  
+306  proc sort data=lb_3 out=lb_3_sort;
+307  by studyid usubjid lbcat lbtestcd visitnum;
+308  run;
+
+NOTE: There were 336 observations read from the data set WORK.LB_3.
+NOTE: The data set WORK.LB_3_SORT has 336 observations and 35 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+309  
+310  /*EPOCH LBDY*/
+311  data lb_4 (keep= &LBallvariables);
+312  set empty_lb lb_3_sort;
+313  by studyid usubjid lbcat lbtestcd;
+314  
+315  if first.lbtestcd then LBSEQ=0;
+316  LBSEQ+1;
+317  
+318  if ^missing(LBDTC) and LBDTC < RFSTDTC then do;
+319      EPOCH="SCREENING";
+320      LBDY=input(LBDTC, yymmdd10.)-input(RFSTDTC, yymmdd10.);
+321  end;
+322  else if ^missing(LBDTC) then do;
+323      EPOCH="TREATMENT";
+324      LBDY=input(LBDTC, yymmdd10.)-input(RFSTDTC, yymmdd10.)+1;
+325  end;
+326  else do;
+327      EPOCH="";
+328      LBDY="";
+329  end;
+330  run;
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      328:10   
+NOTE: There were 0 observations read from the data set WORK.EMPTY_LB.
+NOTE: There were 336 observations read from the data set WORK.LB_3_SORT.
+NOTE: The data set WORK.LB_4 has 336 observations and 24 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+331  
+332  data sdtm.lb;
+333  set work.lb_4;
+334  run;
+
+NOTE: There were 336 observations read from the data set WORK.LB_4.
+NOTE: The data set SDTM.LB has 336 observations and 24 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+335  
+336  
+337  /************PROC COMPARE: LB*********************************************************/
+338  proc sort data=sdtm.lb out=lb_base;
+339  by USUBJID LBSEQ LBCAT;
+340  run;
+
+NOTE: There were 336 observations read from the data set SDTM.LB.
+NOTE: The data set WORK.LB_BASE has 336 observations and 24 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.01 秒
+      
+
+341  
+342  proc sort data=qc.lb out=lb_qc;
+343  by USUBJID LBSEQ LBCAT;
+344  run;
+
+NOTE: There were 336 observations read from the data set QC.LB.
+NOTE: The data set WORK.LB_QC has 336 observations and 24 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.01 秒
+      cpu time            0.01 秒
+      
+
+345  
+346  ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_lb.pdf"
+346! style=sapphire;
+NOTE: Writing ODS PDF output to DISK destination 
+      "C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_lb.pdf", printer "PDF".
+347  proc compare base=lb_base compare=lb_qc listall criterion=0.0001;
+348  by USUBJID LBSEQ LBCAT;
+349  id USUBJID LBSEQ LBCAT;
+350  run;
+
+WARNING: The data set WORK.LB_BASE contains a duplicate observation at observation number 2.
+NOTE: At observation 2 the current and previous ID values are:
+      USUBJID=XYZ123100101 LBSEQ=1 LBCAT=CHEMISTRY.
+NOTE: Further warnings for duplicate observations in this data set will not be printed.
+WARNING: The data set WORK.LB_QC contains a duplicate observation at observation number 2.
+NOTE: At observation 2 the current and previous ID values are:
+      USUBJID=XYZ123100101 LBSEQ=1 LBCAT=CHEMISTRY.
+NOTE: Further warnings for duplicate observations in this data set will not be printed.
+NOTE: The above message was for the following BY group:
+      Unique Subject Identifier=XYZ123100101 Sequence Number=1 Category for Lab Test=CHEMISTRY
+NOTE: There were 336 observations read from the data set WORK.LB_BASE.
+NOTE: There were 336 observations read from the data set WORK.LB_QC.
+NOTE: PROCEDURE COMPARE used (Total process time):
+      real time           0.35 秒
+      cpu time            0.28 秒
+      
+
+351  ods pdf close;
+NOTE: ODS PDF printed 79 pages to C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 
+      專案\CDISC\compare_lb.pdf.
+352  
+353  /********************************************************SDTM:
+353! XP**************************************************************************************/
+354  data xp_2;
+355  set xp_1;
+356  
+357  array date[3] randomizedt month3dt month6dt;
+358  array score[3] painbase pain3mo pain6mo;
+359  
+360  do i=1 to 3;
+361      visitnum=i-1;
+362      _date=put(date[i], yymmdd10.);
+363      _score=score[i];
+364      output;
+365  end;
+366  drop i;
+367  run;
+
+NOTE: There were 60 observations read from the data set WORK.XP_1.
+NOTE: The data set WORK.XP_2 has 180 observations and 17 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.01 秒
+      
+
+368  
+369  proc format;
+370  value pain 0="None" 1="Mild" 2="Moderate" 3="Severe";
+NOTE: Format PAIN has been output.
+371  value visit 0="Baseline" 1="Month 3" 2="Month 6";
+NOTE: Format VISIT is already on the library WORK.FORMATS.
+NOTE: Format VISIT has been output.
+372  run;
+
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+373  
+374  data xp_3;
+375  set xp_2;
+376  
+377  XPTESTCD="XPAIN";
+378  XPTEST="Pain Score";
+379  XPORRES=put(_score, best.);
+380  XPSTRESC=put(_score, pain.);
+381  XPSTRESN=_score;
+382  
+383  VISIT=put(visitnum, visit.);
+384  
+385  if visitnum=0 then XPBLFL="Y";
+386  
+387  XPDTC=_date;
+388  run;
+
+NOTE: There were 180 observations read from the data set WORK.XP_2.
+NOTE: The data set WORK.XP_3 has 180 observations and 25 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.01 秒
+      
+
+389  
+390  proc sql;
+391  create table xp_4 as
+392  select a.*, b.RFSTDTC
+393  from work.xp_3 as a left join sdtm.dm as b
+394  on a.USUBJID=b.USUBJID;
+NOTE: Table WORK.XP_4 created, with 180 rows and 26 columns.
+
+395  quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 秒
+      cpu time            0.01 秒
+      
+
+396  
+397  /*XPSEQ(studyid usubjid xptestcd visitnum) EPOCH XPDY*/
+398  proc sort data=xp_4 out=xp_4_sort;
+399  by studyid usubjid xptestcd visitnum;
+400  run;
+
+NOTE: There were 180 observations read from the data set WORK.XP_4.
+NOTE: The data set WORK.XP_4_SORT has 180 observations and 26 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.01 秒
+      cpu time            0.00 秒
+      
+
+401  
+402  data xp_5 (keep= &XPallvariables);
+403  set empty_xp xp_4_sort;
+404  by studyid usubjid xptestcd;
+405  
+406  if first.xptestcd then XPSEQ=0;
+407  XPSEQ+1;
+408  
+409  if ^missing(xpdtc) and xpdtc < RFSTDTC then do;
+410      EPOCH="SCREENING";
+411      XPDY=input(xpdtc, yymmdd10.)-input(RFSTDTC, yymmdd10.);
+412  end;
+413  else if ^missing(xpdtc) then do;
+414      EPOCH="TREATMENT";
+415      XPDY=input(xpdtc, yymmdd10.)-input(RFSTDTC, yymmdd10.)+1;
+416  end;
+417  else  do;
+418      EPOCH="";
+419      XPDY="";
+420  end;
+421  run;
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      419:10   
+NOTE: Missing values were generated as a result of performing an operation on missing values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      3 於 411:33   
+NOTE: There were 0 observations read from the data set WORK.EMPTY_XP.
+NOTE: There were 180 observations read from the data set WORK.XP_4_SORT.
+NOTE: The data set WORK.XP_5 has 180 observations and 15 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+422  
+423  data sdtm.xp;
+424  set work.xp_5;
+425  run;
+
+NOTE: There were 180 observations read from the data set WORK.XP_5.
+NOTE: The data set SDTM.XP has 180 observations and 15 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.03 秒
+      cpu time            0.00 秒
+      
+
+426  
+427  
+428  /************PROC COMPARE: XP*********************************************************/
+429  proc sort data=sdtm.xp out=xp_base;
+430  by USUBJID XPSEQ;
+431  run;
+
+NOTE: There were 180 observations read from the data set SDTM.XP.
+NOTE: The data set WORK.XP_BASE has 180 observations and 15 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.01 秒
+      cpu time            0.00 秒
+      
+
+432  
+433  proc sort data=qc.xp out=xp_qc;
+434  by USUBJID XPSEQ;
+435  run;
+
+NOTE: There were 177 observations read from the data set QC.XP.
+NOTE: The data set WORK.XP_QC has 177 observations and 15 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+436  
+437  ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_xp.pdf"
+437! style=sapphire;
+NOTE: Writing ODS PDF output to DISK destination 
+      "C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_xp.pdf", printer "PDF".
+438  proc compare base=xp_base compare=xp_qc listall criterion=0.0001;
+439  by USUBJID XPSEQ;
+440  id USUBJID XPSEQ;
+441  run;
+
+NOTE: There were 180 observations read from the data set WORK.XP_BASE.
+NOTE: There were 177 observations read from the data set WORK.XP_QC.
+NOTE: PROCEDURE COMPARE used (Total process time):
+      real time           1.13 秒
+      cpu time            0.68 秒
+      
+
+442  ods pdf close;
+NOTE: ODS PDF printed 178 pages to C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 
+      專案\CDISC\compare_xp.pdf.
+443  
+444  proc printto log=unclear;
+445  run;
+
