@@ -1,7 +1,7 @@
 # CDISC-SDTM
 
 ## Overview
-This repository demonstrates end-to-end **CDISC SDTM** domain mapping workflows in **SAS**, focusing on Demographics (`DM`), Supplemental Qualifiers for Demographics (`SUPPDM`), and Exposure (`EX`). Built to showcase clean, reproducible clinical programming logic aligned with regulatory data standards.
+This repository demonstrates end-to-end **CDISC SDTM** domain mapping workflows in **SAS**, covering Demographics (`DM`), Supplemental Qualifiers for Demographics (`SUPPDM`), Exposure (`EX`), Adverse Events (`AE`), Laboratory Test Results (`LB`), and a protocol-specific custom domain (`XP`). Built to showcase clean, reproducible clinical programming logic aligned with regulatory data standards.
 
 ## Repository Structure
 * `programs/`
