@@ -1,6 +1,6 @@
 proc printto log="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\Log\01_sdtm_dm_suppdm_ex.txt" new;
 run;
-%include
+%include;
 
 /*******************************************************************************
 * Program Name : 01_sdtm_dm_suppdm_ex.sas
@@ -139,7 +139,7 @@ else if missing(startdt) and ^missing(startyy) and ^missing(startmm) and missing
 	_date=input(catx("-", put(startyy, 4.), put(startmm, z2.)), yymmdd10.);
 end;
 else if missing(startdt) and ^missing(startyy) and missing(startmm) and missing(startdd) then do;
-	_date=input(put(startyy, 4.), yymmdd10.);
+	_date=put(startyy, 4.);
 end;
 
 
