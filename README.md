@@ -4,7 +4,7 @@
 This repository demonstrates end-to-end **CDISC SDTM** domain mapping workflows in **SAS**, covering Demographics (`DM`), Supplemental Qualifiers for Demographics (`SUPPDM`), Exposure (`EX`), Adverse Events (`AE`), Laboratory Test Results (`LB`), and a protocol-specific custom domain (`XP`). Built to showcase clean, reproducible clinical programming logic aligned with regulatory data standards.
 
 Example: a double-blind, multi-center, placebo-controlled, randomized clinical trial for the treatment (Analgesia HCL 30 mg) of chronic pain.
-* Randomized into 2 groups: treatment vs. placebo
+* Randomized into 2 groups: Analgesia HCL 30 mg vs. placebo
 
 ## Repository Structure
 * `programs/`
